@@ -1,0 +1,276 @@
+html.reading-mode,
+html.reading-mode body {
+  overflow: hidden;
+  height: 100%;
+}
+
+.reading-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--reading-bg);
+  color: var(--reading-fg);
+  font-family: var(--reading-font);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+ts-reading-surface {
+  display: block;
+  height: 100%;
+}
+
+.reading-surface {
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  gap: 3.5cqw;
+  padding: 5cqw 6cqw;
+  background: var(--reading-bg);
+  color: var(--reading-fg);
+  font-family: var(--reading-font);
+  container-type: inline-size;
+}
+
+.reading-surface[data-font='default'] {
+  font-weight: 700;
+}
+
+.reading-surface[data-font='system'],
+.reading-surface[data-font='file'] {
+  font-weight: 400;
+}
+
+.reading-pane {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pane-inner {
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2cqw;
+  min-height: 0;
+}
+
+.reading-title {
+  margin: 0;
+  padding-inline-end: 5cqw;
+  font-family: inherit;
+  font-size: calc(4.6cqw * var(--reading-fit, 1));
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.reading-goals {
+  margin: 0;
+  padding-inline-start: 2.8em;
+  list-style: decimal;
+  font-size: calc(6.2cqw * var(--reading-fit, 1));
+  line-height: 1.18;
+}
+
+.reading-goals li {
+  padding-inline-start: 0.25em;
+  overflow-wrap: anywhere;
+}
+
+.reading-goals li::marker {
+  font-weight: inherit;
+}
+
+.reading-surface.has-secondary .reading-title {
+  font-size: calc(4cqw * var(--reading-fit, 1));
+}
+
+.reading-surface.has-secondary .reading-goals {
+  font-size: calc(5.4cqw * var(--reading-fit, 1));
+}
+
+.reading-divider {
+  flex: 0 0 1px;
+  align-self: stretch;
+  margin-block: 2cqw;
+  background: var(--reading-fg);
+  opacity: 0.24;
+}
+
+.reading-exit {
+  position: fixed;
+  top: 2.2cqw;
+  right: 2.2cqw;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 3.4cqw, 88px);
+  height: clamp(48px, 3.4cqw, 88px);
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--reading-fg);
+  opacity: 0.32;
+  cursor: pointer;
+  transition: opacity 160ms ease, background-color 160ms ease;
+}
+
+.reading-exit svg {
+  width: 45%;
+  height: 45%;
+}
+
+.reading-exit:hover,
+.reading-exit:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, var(--reading-fg) 12%, transparent);
+  outline: none;
+}
+
+.reading-exit:focus-visible {
+  box-shadow: 0 0 0 2px var(--reading-fg);
+}
+
+/* Empty task state */
+
+.reading-root.no-task {
+  display: grid;
+  place-items: center;
+  padding: 6cqw;
+}
+
+.no-task-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.8cqw;
+  max-width: 82cqw;
+  text-align: center;
+}
+
+.no-task-content h1 {
+  margin: 0;
+  font-family: inherit;
+  font-size: calc(5.6cqw * var(--reading-fit, 1));
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.reading-note {
+  margin: 0;
+  font-size: 2.1cqw;
+  line-height: 1.55;
+  opacity: 0.74;
+}
+
+.reading-warning {
+  opacity: 0.8;
+}
+
+.no-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2cqw;
+  margin-top: 1.5cqw;
+}
+
+.read-btn {
+  padding: 1.1cqw 2.4cqw;
+  border: 1px solid currentColor;
+  border-radius: 1.2cqw;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 2.1cqw;
+  cursor: pointer;
+}
+
+.read-btn:hover,
+.read-btn:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  outline: none;
+}
+
+.read-btn-primary {
+  border-color: transparent;
+  background: var(--reading-fg);
+  color: var(--reading-bg);
+  font-weight: 700;
+}
+
+.read-btn-primary:hover,
+.read-btn-primary:focus-visible {
+  background: color-mix(in srgb, var(--reading-fg) 86%, var(--reading-bg));
+}
+
+.read-btn-danger {
+  border-color: color-mix(in srgb, var(--reading-fg) 55%, transparent);
+}
+
+/* Exit confirmation */
+
+.reading-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 4cqw;
+  background: color-mix(in srgb, var(--reading-bg) 82%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.reading-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+  width: min(72cqw, 900px);
+  padding: 3cqw;
+  border: 1px solid color-mix(in srgb, var(--reading-fg) 32%, transparent);
+  border-radius: 2cqw;
+  background: var(--reading-bg);
+  color: var(--reading-fg);
+  box-shadow: 0 2cqw 6cqw color-mix(in srgb, var(--reading-bg) 70%, transparent);
+}
+
+.reading-dialog h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 3.2cqw;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.reading-dialog p {
+  margin: 0;
+  font-size: 2cqw;
+  line-height: 1.55;
+  opacity: 0.75;
+}
+
+.reading-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5cqw;
+  margin-top: 1cqw;
+}
+
+.reading-dialog .read-btn {
+  font-size: 1.9cqw;
+}
+
+.reading-warning-corner {
+  position: fixed;
+  left: 2cqw;
+  bottom: 1.5cqw;
+  margin: 0;
+  font-size: 1.25cqw;
+  opacity: 0.55;
+}

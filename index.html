@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskScreen</title>
+    <style>
+      /* Boot screen only. It uses CSS system colors so no MD3 token is
+         referenced before the generated palette reaches the frontend. */
+      :root {
+        color-scheme: dark;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: Canvas;
+        color: CanvasText;
+        font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      }
+      #boot {
+        min-height: 100%;
+        display: grid;
+        place-content: center;
+        gap: 14px;
+        text-align: center;
+        font-size: 18px;
+        letter-spacing: 0.04em;
+      }
+      .boot-mark {
+        font-size: 30px;
+        font-weight: 700;
+      }
+      .boot-text {
+        opacity: 0.66;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot">
+      <div class="boot-mark">TaskScreen</div>
+      <div class="boot-text">正在加载…</div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
