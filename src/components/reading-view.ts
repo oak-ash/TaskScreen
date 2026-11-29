@@ -1,6 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { styleMap } from 'lit/directives/style-map.js';
+import { createRef, ref } from 'lit/directives/ref.js';
 
 import { quitApp, switchToSettings } from '../api';
 import { formatDateTime } from '../format';
@@ -15,6 +15,8 @@ export class ReadingView extends LitElement {
   @property() fontWarning = '';
   @state() private confirming = false;
   private cancelFocused = false;
+  private readonly rootRef = createRef<HTMLDivElement>();
+  private readonly primaryRef = createRef<HTMLDivElement>();
 
   createRenderRoot(): HTMLElement | DocumentFragment {
     return this;
@@ -33,6 +35,22 @@ export class ReadingView extends LitElement {
   }
 
   protected updated(): void {
+    const display = this.bootstrap.config.display;
+    const root = this.rootRef.value;
+    if (root) {
+      root.style.setProperty('--reading-bg', display.background);
+      root.style.setProperty('--reading-fg', display.textColor);
+      root.style.setProperty(
+        '--reading-font',
+        cssFontFamily(display.font, this.fileFontFamily),
+      );
+    }
+    const primary = this.primaryRef.value;
+    if (primary) {
+      primary.style.backgroundColor = display.textColor;
+      primary.style.color = display.background;
+    }
+
     if (this.confirming && !this.cancelFocused) {
       this.cancelFocused = true;
       this.querySelector<HTMLButtonElement>('.dialog-cancel')?.focus();
@@ -141,11 +159,6 @@ export class ReadingView extends LitElement {
     const config = this.bootstrap.config;
     const display = config.display;
     const fontFamily = cssFontFamily(display.font, this.fileFontFamily);
-    const style = styleMap({
-      '--reading-bg': display.background,
-      '--reading-fg': display.textColor,
-      '--reading-font': fontFamily,
-    });
     const task = config.task;
     const hasTask = task !== null && task.main.goals.length > 0;
 
@@ -153,7 +166,7 @@ export class ReadingView extends LitElement {
       return html`
         <div
           class="reading-root no-task"
-          style=${style}
+          ${ref(this.rootRef)}
           @contextmenu=${this.preventContextMenu}
         >
           ${this.exitButton()}
@@ -166,9 +179,15 @@ export class ReadingView extends LitElement {
               ? html`<p class="reading-note reading-warning">${this.fontWarning}</p>`
               : nothing}
             <div class="no-task-actions">
-              <button class="read-btn read-btn-primary" type="button" @click=${this.createTask}>
-                现在创建
-              </button>
+              <div class="primary-action" ${ref(this.primaryRef)}>
+                <button
+                  class="read-btn primary-action-button"
+                  type="button"
+                  @click=${this.createTask}
+                >
+                  现在创建
+                </button>
+              </div>
               <button
                 class="read-btn"
                 type="button"
@@ -186,7 +205,7 @@ export class ReadingView extends LitElement {
     }
 
     return html`
-      <div class="reading-root" style=${style} @contextmenu=${this.preventContextMenu}>
+      <div class="reading-root" ${ref(this.rootRef)} @contextmenu=${this.preventContextMenu}>
         ${this.exitButton()}
         <ts-reading-surface
           .task=${task}

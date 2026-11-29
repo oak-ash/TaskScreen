@@ -30,12 +30,28 @@ pub fn apply_mode(app: &AppHandle, mode: LaunchMode) {
 }
 
 fn configure_reading(window: &WebviewWindow) -> Result<(), String> {
-    window
-        .set_fullscreen(true)
-        .map_err(|error| format!("fullscreen: {error}"))?;
-    window
-        .set_decorations(false)
-        .map_err(|error| format!("decorations: {error}"))?;
+    // On Linux, map the borderless window before requesting fullscreen. X11
+    // usually accepts either order, but Wayland compositors may ignore a
+    // fullscreen request made on an unmapped window.
+    #[cfg(target_os = "linux")]
+    {
+        window
+            .set_decorations(false)
+            .map_err(|error| format!("decorations: {error}"))?;
+        window.show().map_err(|error| format!("show: {error}"))?;
+        window
+            .set_fullscreen(true)
+            .map_err(|error| format!("fullscreen: {error}"))?;
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        window
+            .set_fullscreen(true)
+            .map_err(|error| format!("fullscreen: {error}"))?;
+        window
+            .set_decorations(false)
+            .map_err(|error| format!("decorations: {error}"))?;
+    }
     window
         .set_resizable(false)
         .map_err(|error| format!("resizable: {error}"))?;

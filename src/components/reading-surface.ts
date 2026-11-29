@@ -1,6 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { styleMap } from 'lit/directives/style-map.js';
+import { createRef, ref } from 'lit/directives/ref.js';
 
 import { DEFAULT_DISPLAY } from '../defaults';
 import { cssFontFamily } from '../theme/fonts';
@@ -14,6 +14,7 @@ export class ReadingSurface extends LitElement {
 
   private resizeObserver: ResizeObserver | null = null;
   private fitFrame = 0;
+  private readonly surfaceRef = createRef<HTMLDivElement>();
 
   createRenderRoot(): HTMLElement | DocumentFragment {
     return this;
@@ -34,6 +35,15 @@ export class ReadingSurface extends LitElement {
   }
 
   protected updated(): void {
+    const surface = this.surfaceRef.value;
+    if (surface) {
+      surface.style.setProperty('--reading-bg', this.display.background);
+      surface.style.setProperty('--reading-fg', this.display.textColor);
+      surface.style.setProperty(
+        '--reading-font',
+        this.fontFamily || cssFontFamily(this.display.font, null),
+      );
+    }
     this.scheduleFit();
   }
 
@@ -72,17 +82,12 @@ export class ReadingSurface extends LitElement {
     const main = this.task?.main;
     const secondary = this.task?.secondary ?? [];
     const hasSecondary = secondary.length > 0;
-    const fontFamily = this.fontFamily || cssFontFamily(this.display.font, null);
 
     return html`
       <div
         class="reading-surface ${hasSecondary ? 'has-secondary' : ''}"
         data-font=${this.display.font.kind}
-        style=${styleMap({
-          '--reading-bg': this.display.background,
-          '--reading-fg': this.display.textColor,
-          '--reading-font': fontFamily,
-        })}
+        ${ref(this.surfaceRef)}
       >
         <div class="reading-pane main-pane">
           <div class="pane-inner">

@@ -29,7 +29,16 @@ import type {
 import './preset-input';
 import './preview-pane';
 
-const SYSTEM_FONTS = ['微软雅黑', '宋体', '黑体', '楷体', '等线', 'Segoe UI'];
+const SYSTEM_FONTS = [
+  'Noto Sans CJK SC',
+  'Source Han Sans SC',
+  'WenQuanYi Micro Hei',
+  '微软雅黑',
+  '宋体',
+  '黑体',
+  '楷体',
+  'Segoe UI',
+];
 let rowSequence = 0;
 
 function nextKey(): string {
@@ -804,7 +813,7 @@ export class SettingsView extends LitElement {
                     value="system"
                     ?selected=${font.kind === 'system'}
                   >
-                    <div slot="headline">Windows 已安装字体</div>
+                    <div slot="headline">系统已安装字体</div>
                   </md-select-option>
                   <md-select-option value="file" ?selected=${font.kind === 'file'}>
                     <div slot="headline">本地字体文件（.ttf / .otf）</div>
@@ -816,7 +825,7 @@ export class SettingsView extends LitElement {
                       <md-outlined-text-field
                         label="字体名称"
                         .value=${font.family}
-                        supporting-text="填写 Windows 中已安装的字体名称，例如：微软雅黑"
+                        supporting-text="填写系统中已安装的字体名称，例如：Noto Sans CJK SC 或微软雅黑"
                         @input=${this.onSystemFamilyInput}
                       ></md-outlined-text-field>
                       <md-chip-set class="chip-row">

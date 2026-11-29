@@ -1,24 +1,33 @@
 # TaskScreen
 
-TaskScreen 是面向教室多媒体设备的 Windows 早读任务大屏，使用 **Tauri 2 + Rust + TypeScript/Vite + Lit + @material/web** 构建。
+TaskScreen 是面向教室多媒体设备的早读任务大屏，支持 **Windows 与 Linux**，使用 **Tauri 2 + Rust + TypeScript/Vite + Lit + @material/web** 构建。
 
 - 无参数启动：Material Design 3 设置界面（默认深色）。
 - `--reading` / `-r` 启动：无边框全屏早读界面。
 - 主任务单科、多条背诵范围；次要任务科目/条目不限。
 - 设置页提供 16:9 实时预览，与全屏界面共用同一个布局组件。
-- Windows 系统强调色 → 完整 MD3 明暗语义色板；取色失败自动回退。
+- Windows 系统强调色 / Linux GNOME/KDE 强调色 → 完整 MD3 明暗语义色板；取色失败自动回退。
 - 所有 MD3 文本配对保证 WCAG 对比度 ≥ 4.5:1。
 - 任务过期自动清理；阅读模式在未设置/过期时提示创建。
-- 支持自定义阅读背景/文字色、Windows 已安装字体、本地 `.ttf/.otf` 字体文件。
+- 支持自定义阅读背景/文字色、系统已安装字体、本地 `.ttf/.otf` 字体文件。
 
 ## 快速开始
 
-要求：Node.js ≥ 22、pnpm 11、Rust stable ≥ 1.97、Windows WebView2（Windows 11 通常已内置）。
+要求：Node.js ≥ 22、pnpm 11、Rust stable ≥ 1.97；Windows 需要 WebView2（Windows 11 通常已内置），Linux 需要 WebKitGTK 4.1。
 
 ```bash
 pnpm install
 pnpm tauri dev          # 设置模式
 pnpm tauri dev -- -- --reading   # 阅读模式
+```
+
+Linux 依赖（Ubuntu 22.04/24.04）：
+
+```bash
+sudo apt-get install -y \
+  libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev \
+  libjavascriptcoregtk-4.1-dev libayatana-appindicator3-dev \
+  librsvg2-dev libxdo-dev libssl-dev patchelf pkg-config build-essential
 ```
 
 `pnpm-workspace.yaml` 中的 `allowBuilds` 用于允许 esbuild 执行安装脚本（pnpm 11 的构建脚本审批机制）。
@@ -31,9 +40,29 @@ pnpm build
 pnpm tauri build
 ```
 
-Windows 安装包由 GitHub Actions 构建，本地不需要、也不建议执行 `tauri build`。
+Windows/Linux 安装包由 GitHub Actions 构建，本地不需要、也不建议执行 `tauri build`。
 
-## 启动参数与 ClassIsland
+Linux 打包（CI 默认只构建 `.deb`）：
+
+```bash
+pnpm tauri build --bundles deb
+```
+
+产物在 `src-tauri/target/release/bundle/deb/`。AppImage 需要额外下载 `AppRun`/`linuxdeploy`，可手动执行 `pnpm tauri build --bundles appimage`；部分受限网络环境可能在下载阶段失败。Linux 侧优先 X11；Wayland 也可运行，但全屏时序和合成器行为需要目标机验收。
+
+已在 Ubuntu 24.04（aarch64）+ WebKitGTK 2.52 + X11（Xvfb/Openbox）完成冒烟测试：设置页、阅读模式全屏、主/次任务分栏、实时预览、退出确认、Esc 直接退出、未设置任务提示、自定义浅色配色、本地字体文件加载均正常。Windows 构建继续由 Windows 工作流负责。
+
+### Linux 界面验证（X11 / WebKitGTK）
+
+![Linux 设置界面](docs/screenshots/linux-settings.png)
+
+![Linux 阅读模式](docs/screenshots/linux-reading.png)
+
+![Linux 未设置任务提示](docs/screenshots/linux-no-task.png)
+
+![Linux 自定义浅色阅读配色](docs/screenshots/linux-reading-light.png)
+
+## 启动参数与外部调度
 
 | 启动方式 | 行为 |
 | --- | --- |
@@ -41,12 +70,12 @@ Windows 安装包由 GitHub Actions 构建，本地不需要、也不建议执�
 | `--reading` | 阅读模式，无边框全屏 |
 | `-r` | `--reading` 的短别名 |
 
-ClassIsland 的“运行程序”动作中：
+Windows 的 ClassIsland“运行程序”动作中：
 
 - 程序：安装目录下的 `TaskScreen.exe`（具体文件名以安装包为准，可在文件选择器中确认）。
 - 参数：`--reading`
 
-TaskScreen 不实现自启动、定时器或计划任务；启动时机完全交给 ClassIsland。
+Linux 上 ClassIsland 不可用，可用桌面会话的 autostart、systemd user timer 或教室管理系统触发 `taskscreen --reading`。TaskScreen 本身仍不实现自启动、定时器或计划任务；启动时机完全交给外部调度器。
 
 ## 使用说明
 
@@ -68,13 +97,15 @@ TaskScreen 不实现自启动、定时器或计划任务；启动时机完全交
 配置路径：
 
 ```text
-%APPDATA%\com.taskscreen.app\taskscreen.json
+Windows: %APPDATA%\com.taskscreen.app\taskscreen.json
+Linux:   ~/.config/com.taskscreen.app/taskscreen.json
 ```
 
 字体目录：
 
 ```text
-%APPDATA%\com.taskscreen.app\fonts\
+Windows: %APPDATA%\com.taskscreen.app\fonts\
+Linux:   ~/.config/com.taskscreen.app/fonts/
 ```
 
 任务数据示例：
@@ -119,7 +150,7 @@ TaskScreen 不实现自启动、定时器或计划任务；启动时机完全交
 ## 动态取色数据流
 
 ```text
-Windows 强调色
+系统强调色（Windows / Linux GNOME/KDE）
   └─ invoke("plugin:window-integration|get_accent_color") -> "#rrggbb" | null
        └─ invoke("get_m3_palette", { accentColor })
             ├─ 解析为 ARGB：0xFFRRGGBB
@@ -139,7 +170,7 @@ Windows 强调色
 1. **为什么前端先取强调色**：`tauri-plugin-window-integration` 只把 `get_accent_color` 暴露为 IPC command，没有公开的 Rust 函数；因此由前端取色，Rust command 负责解析、回退、色板生成与对比度校正。
 2. **为什么 13 阶色板之外还要展开 49 个角色**：`seed_to_palette` 返回的是主色家族的 13 个 tone，只靠它会把 secondary/tertiary/error 压成同一色系。`get_m3_palette` 保留 13 阶 `tones` 字段，同时用同 crate 的 `DynamicScheme` 展开完整角色表，保证 MD3 语义正确。
 
-前端不会在色板就绪前渲染 MD3 界面；启动加载页使用 CSS 系统色 `Canvas/CanvasText`，不会出现硬编码的 MD3 语义色兜底。
+Linux 上该插件读取 GNOME 的 `accent-color` 或 KDE 的 `kdeglobals`；其他桌面环境返回 `null` 时使用默认种子色。前端不会在色板就绪前渲染 MD3 界面；启动加载页使用 CSS 系统色 `Canvas/CanvasText`，不会出现硬编码的 MD3 语义色兜底。
 
 ## 对比度保证
 
@@ -157,10 +188,10 @@ Rust 侧使用 WCAG 相对亮度公式计算 `(L1 + 0.05) / (L2 + 0.05)`，检�
 
 ## 自定义字体
 
-- 设置页字体来源：默认 / Windows 已安装字体 / 本地字体文件。
+- 设置页字体来源：默认 / 系统已安装字体 / 本地字体文件。
 - 本地文件通过 Tauri 文件对话框选择，Rust 校验 `.ttf/.otf`、大小 ≤ 32 MB，复制到应用 `fonts/` 目录。
 - 前端通过 `load_font_bytes` 获取 ArrayBuffer，使用 `FontFace` API 加载；`load_font_bytes` 只允许读取应用字体目录，避免变成任意文件读取接口。
-- 系统字体输入名称后直接应用；浏览器回退栈包含微软雅黑、Segoe UI 等。
+- 系统字体输入名称后直接应用；回退栈同时包含 Linux 的 Noto Sans CJK SC、Source Han Sans SC、WenQuanYi Micro Hei 和 Windows 的微软雅黑、Segoe UI。
 - 自定义字体只作用于阅读界面。设置界面使用仓库内 `HarmonyOS_Sans_SC_Bold.ttf` 作为标题字体，正文使用系统 UI 字体。
 - 自定义背景/文字色只作用于阅读界面，默认 `#0B1220` / `#F2F5F9`。
 
@@ -191,9 +222,11 @@ Rust 侧使用 WCAG 相对亮度公式计算 `(L1 + 0.05) / (L2 + 0.05)`，检�
 │  ├─ src/color.rs           取色回退、13 tones、49 角色、对比度
 │  ├─ src/fonts.rs           字体导入/读取/路径校验
 │  ├─ src/window.rs          设置/阅读窗口形态切换
-│  ├─ tauri.conf.json        窗口、CSP、CLI、打包配置
+│  ├─ tauri.conf.json        窗口、CSP、CLI、基础打包配置
+│  ├─ tauri.linux.conf.json  Linux 打包目标（默认 deb）
 │  └─ capabilities/          最小权限声明
 ├─ .github/workflows/build-windows.yml
+├─ .github/workflows/build-linux.yml
 └─ src/assets/fonts/HarmonyOS_Sans_SC_Bold.ttf
 ```
 
@@ -219,7 +252,10 @@ font-src 'self'; script-src 'self'
 
 ## GitHub Actions
 
-工作流：`.github/workflows/build-windows.yml`
+工作流：
+
+- `.github/workflows/build-windows.yml`：Windows NSIS/MSI
+- `.github/workflows/build-linux.yml`：Linux `.deb`（AppImage 可手动构建）
 
 触发：
 
@@ -236,15 +272,18 @@ pnpm typecheck
 pnpm build
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 cargo test --manifest-path src-tauri/Cargo.toml --lib
+# Windows
 pnpm tauri build
+# Linux（CI 使用）
+pnpm tauri build --bundles deb
 ```
 
 产物：
 
-- `src-tauri/target/release/bundle/nsis/*.exe`
-- `src-tauri/target/release/bundle/msi/*.msi`
+- Windows：`src-tauri/target/release/bundle/nsis/*.exe`、`bundle/msi/*.msi`
+- Linux：`src-tauri/target/release/bundle/deb/*.deb`（AppImage 为可选手动目标）
 
-每次构建上传 artifact；打 `v*` tag 时额外创建草稿 Release。未配置代码签名证书，Windows 可能显示 SmartScreen 未知发布者提示。
+Windows 工作流在 `v*` tag 时创建草稿 Release；Linux 工作流上传 artifact，不自动创建 Release，避免两个工作流并发操作同一 Release。未配置代码签名证书，Windows 可能显示 SmartScreen 未知发布者提示。
 
 ## 第三方许可
 
@@ -253,10 +292,10 @@ pnpm tauri build
 
 ## 已知限制
 
-- 仅在 Windows 上作为目标平台验证；本地 Ubuntu 环境只做前端构建、Rust 格式/单测/类型检查，不生成 exe。
+- Windows 与 Linux 均已加入构建配置；Linux 以 X11 优先，Wayland 需目标机验收。图形界面需要在实际桌面会话中验收。
 - 安装包未签名。
 - 系统字体名称不做安装校验，依赖浏览器回退栈。
 - 导入的旧字体文件不会自动清理。
 - 阅读界面按 16:9 单显示器优先设计；其他比例下会自动缩放并留边。
-- 需要较新的 WebView2（容器查询 `cqw`、`color-mix`）。
-- 不包含自启动、定时器、托盘或单实例逻辑。
+- Windows 需要较新的 WebView2；Linux 需要较新的 WebKitGTK（容器查询 `cqw`、`color-mix`）。
+- 不包含自启动、定时器、托盘或单实例逻辑；Linux 上由外部调度器启动。

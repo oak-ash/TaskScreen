@@ -2,7 +2,7 @@ import { loadFontBytes } from '../api';
 import type { ReadingFont } from '../types';
 
 const DEFAULT_STACK =
-  "'HarmonyOS Sans SC', 'Microsoft YaHei', 'Segoe UI', 'Noto Sans SC', sans-serif";
+  "'HarmonyOS Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', 'WenQuanYi Micro Hei', 'Segoe UI', sans-serif";
 
 const loadedFamilies = new Set<string>();
 const inFlight = new Map<string, Promise<string>>();
@@ -16,10 +16,10 @@ export function cssFontFamily(font: ReadingFont, loadedFileFamily: string | null
     case 'default':
       return DEFAULT_STACK;
     case 'system':
-      return `'${escapeFontFamily(font.family)}', 'Microsoft YaHei', 'Segoe UI', 'Noto Sans SC', sans-serif`;
+      return `'${escapeFontFamily(font.family)}', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', 'WenQuanYi Micro Hei', 'Segoe UI', sans-serif`;
     case 'file':
       return loadedFileFamily
-        ? `'${escapeFontFamily(loadedFileFamily)}', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif`
+        ? `'${escapeFontFamily(loadedFileFamily)}', 'HarmonyOS Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif`
         : DEFAULT_STACK;
   }
 }

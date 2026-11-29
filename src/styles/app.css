@@ -1,6 +1,6 @@
 :root {
-  --md-ref-typeface-brand: 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
-  --md-ref-typeface-plain: 'Segoe UI', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --md-ref-typeface-brand: 'HarmonyOS Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', 'WenQuanYi Micro Hei', 'Segoe UI', sans-serif;
+  --md-ref-typeface-plain: 'Noto Sans CJK SC', 'Noto Sans SC', 'Source Han Sans SC', 'WenQuanYi Micro Hei', 'Microsoft YaHei', 'Segoe UI', sans-serif;
   font-size: clamp(16px, 0.45vw, 20px);
 }
 
@@ -542,7 +542,9 @@ md-chip-set.chip-row {
   margin-top: auto;
   padding: 1rem 2.5rem;
   border-top: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface);
   background: color-mix(in srgb, var(--md-sys-color-surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
 

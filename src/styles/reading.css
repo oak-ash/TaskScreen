@@ -111,6 +111,8 @@ ts-reading-surface {
   width: clamp(48px, 3.4cqw, 88px);
   height: clamp(48px, 3.4cqw, 88px);
   padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
   border: 1px solid currentColor;
   border-radius: 50%;
   background: transparent;
@@ -182,6 +184,8 @@ ts-reading-surface {
 }
 
 .read-btn {
+  appearance: none;
+  -webkit-appearance: none;
   padding: 1.1cqw 2.4cqw;
   border: 1px solid currentColor;
   border-radius: 1.2cqw;
@@ -198,16 +202,33 @@ ts-reading-surface {
   outline: none;
 }
 
-.read-btn-primary {
-  border-color: transparent;
-  background: var(--reading-fg);
-  color: var(--reading-bg);
+.read-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--reading-fg);
+}
+
+/* WebKitGTK may keep native button painting even with appearance:none.
+   Painting the filled background on a wrapper keeps the custom reading
+   palette intact on both WebKitGTK and WebView2. */
+.primary-action {
+  display: inline-flex;
+  border-radius: 1.2cqw;
+  overflow: hidden;
+}
+
+.primary-action-button {
+  border: 0;
+  background: transparent;
+  color: inherit;
   font-weight: 700;
 }
 
-.read-btn-primary:hover,
-.read-btn-primary:focus-visible {
-  background: color-mix(in srgb, var(--reading-fg) 86%, var(--reading-bg));
+.primary-action:hover {
+  filter: brightness(0.92);
+}
+
+.primary-action:focus-within {
+  outline: 2px solid var(--reading-fg);
+  outline-offset: 2px;
 }
 
 .read-btn-danger {
@@ -223,7 +244,9 @@ ts-reading-surface {
   display: grid;
   place-items: center;
   padding: 4cqw;
+  background: var(--reading-bg);
   background: color-mix(in srgb, var(--reading-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
@@ -233,7 +256,8 @@ ts-reading-surface {
   gap: 1.5cqw;
   width: min(72cqw, 900px);
   padding: 3cqw;
-  border: 1px solid color-mix(in srgb, var(--reading-fg) 32%, transparent);
+  border: 1px solid var(--reading-fg);
+  border-color: color-mix(in srgb, var(--reading-fg) 32%, transparent);
   border-radius: 2cqw;
   background: var(--reading-bg);
   color: var(--reading-fg);
