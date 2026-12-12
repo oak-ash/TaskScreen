@@ -48,6 +48,11 @@ export class TsApp extends LitElement {
       this.palette = palette;
 
       const font = await ensureReadingFont(bootstrap.config.display.font);
+      // Let the webview finish registering the reading font (including the
+      // bundled default face) before the first reading-mode paint. Some
+      // WebView2 builds keep the initial fallback glyphs until a later style
+      // recalc otherwise.
+      await document.fonts.ready;
       this.fileFontFamily = font.family;
       this.fontWarning = font.warning ?? '';
     } catch (error) {

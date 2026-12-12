@@ -80,6 +80,7 @@ export class SettingsView extends LitElement {
   @state() private fontNotice = '';
   @state() private fontNoticeKind: 'info' | 'error' = 'info';
   @state() private showStartupFontWarning = true;
+  private presetRemoveLockUntil = 0;
 
   createRenderRoot(): HTMLElement | DocumentFragment {
     return this;
@@ -342,7 +343,30 @@ export class SettingsView extends LitElement {
     this.markDirty();
   };
 
-  private readonly removePreset = (group: keyof Presets, value: string): void => {
+  private readonly removePreset = (
+    event: Event,
+    group: keyof Presets,
+    value: string,
+  ): void => {
+    // md-input-chip removes itself from the DOM after dispatching `remove`.
+    // This list is owned by Lit, so cancel the default and let Lit remove
+    // exactly the chip whose state entry disappeared.
+    event.preventDefault();
+
+    const now = performance.now();
+    // A touchscreen can turn one tap into a delayed compatibility mouse click.
+    // The first click removes the chip and shifts the next one under the same
+    // coordinates, so the ghost click would otherwise remove that neighbour.
+    // Ignore the short duplicate window; the chip still cancels its own DOM
+    // removal above, so the neighbour stays intact.
+    if (now < this.presetRemoveLockUntil) {
+      return;
+    }
+    if (!this.config.presets[group].includes(value)) {
+      return;
+    }
+
+    this.presetRemoveLockUntil = now + 500;
     const next: Presets = {
       ...this.config.presets,
       [group]: this.config.presets[group].filter((preset) => preset !== value),
@@ -537,11 +561,14 @@ export class SettingsView extends LitElement {
           ? html`<p class="empty-hint">保存后，使用过的${title}会出现在这里。</p>`
           : html`
               <md-chip-set class="chip-row">
-                ${values.map(
+                ${repeat(
+                  values,
+                  (value) => value,
                   (value) => html`
                     <md-input-chip
                       label=${value}
-                      @remove=${() => this.removePreset(group, value)}
+                      @remove=${(event: Event) =>
+                        this.removePreset(event, group, value)}
                     ></md-input-chip>
                   `,
                 )}

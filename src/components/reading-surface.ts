@@ -14,6 +14,7 @@ export class ReadingSurface extends LitElement {
 
   private resizeObserver: ResizeObserver | null = null;
   private fitFrame = 0;
+  private fontApplied = false;
   private readonly surfaceRef = createRef<HTMLDivElement>();
 
   createRenderRoot(): HTMLElement | DocumentFragment {
@@ -37,12 +38,23 @@ export class ReadingSurface extends LitElement {
   protected updated(): void {
     const surface = this.surfaceRef.value;
     if (surface) {
+      const family = this.fontFamily || cssFontFamily(this.display.font, null);
       surface.style.setProperty('--reading-bg', this.display.background);
       surface.style.setProperty('--reading-fg', this.display.textColor);
-      surface.style.setProperty(
-        '--reading-font',
-        this.fontFamily || cssFontFamily(this.display.font, null),
-      );
+      surface.style.setProperty('--reading-font', family);
+      // Keep the direct declarations in sync with the custom properties.
+      // WebView2 has been observed to paint the fallback face on the first
+      // reading frame when only the custom property changes.
+      surface.style.backgroundColor = this.display.background;
+      surface.style.color = this.display.textColor;
+      if (!this.fontApplied) {
+        surface.style.fontFamily = 'inherit';
+        void surface.offsetWidth;
+        this.fontApplied = true;
+      }
+      surface.style.fontFamily = family;
+      surface.style.fontWeight =
+        this.display.font.kind === 'default' ? '700' : '400';
     }
     this.scheduleFit();
   }

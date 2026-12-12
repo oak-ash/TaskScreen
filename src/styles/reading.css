@@ -42,6 +42,21 @@ ts-reading-surface {
   font-weight: 400;
 }
 
+/* A number of installed CJK families (for example Noto Serif CJK SC) only
+   ship a Regular face. Forcing 700 makes WebKit fall back to the next family,
+   so use the family's regular weight for custom fonts instead of losing the
+   selected typeface. The default HarmonyOS face is genuinely bold. */
+.reading-root[data-font='system'] .no-task-content h1,
+.reading-root[data-font='file'] .no-task-content h1,
+.reading-root[data-font='system'] .reading-dialog h2,
+.reading-root[data-font='file'] .reading-dialog h2,
+.reading-root[data-font='system'] .primary-action-button,
+.reading-root[data-font='file'] .primary-action-button,
+.reading-surface[data-font='system'] .reading-title,
+.reading-surface[data-font='file'] .reading-title {
+  font-weight: 400;
+}
+
 .reading-pane {
   flex: 1 1 0;
   min-width: 0;
@@ -158,8 +173,8 @@ ts-reading-surface {
 .no-task-content h1 {
   margin: 0;
   font-family: inherit;
-  font-size: calc(5.6cqw * var(--reading-fit, 1));
   font-weight: 700;
+  font-size: calc(5.6cqw * var(--reading-fit, 1));
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -192,6 +207,7 @@ ts-reading-surface {
   background: transparent;
   color: inherit;
   font: inherit;
+  font-family: inherit;
   font-size: 2.1cqw;
   cursor: pointer;
 }

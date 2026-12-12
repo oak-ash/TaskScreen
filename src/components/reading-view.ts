@@ -15,11 +15,45 @@ export class ReadingView extends LitElement {
   @property() fontWarning = '';
   @state() private confirming = false;
   private cancelFocused = false;
+  private fontApplied = false;
   private readonly rootRef = createRef<HTMLDivElement>();
   private readonly primaryRef = createRef<HTMLDivElement>();
 
   createRenderRoot(): HTMLElement | DocumentFragment {
     return this;
+  }
+
+  protected firstUpdated(): void {
+    // WebView2 can keep the pre-font glyph raster for the first reading
+    // frame. Re-apply the family after the first paint so the text is
+    // rasterized again with the configured face, matching the state after
+    // the exit dialog has forced a repaint.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (this.isConnected) {
+          this.forceFontRepaint();
+        }
+      });
+    });
+  }
+
+  private forceFontRepaint(): void {
+    const elements = [
+      this.rootRef.value,
+      this.querySelector<HTMLElement>('.reading-surface'),
+    ];
+    for (const element of elements) {
+      if (!element) {
+        continue;
+      }
+      const family = element.style.fontFamily;
+      if (!family) {
+        continue;
+      }
+      element.style.fontFamily = 'inherit';
+      void element.offsetWidth;
+      element.style.fontFamily = family;
+    }
   }
 
   connectedCallback(): void {
@@ -34,22 +68,41 @@ export class ReadingView extends LitElement {
     super.disconnectedCallback();
   }
 
-  protected updated(): void {
-    const display = this.bootstrap.config.display;
+  private applyDisplayStyles(): void {
+    const display = this.bootstrap?.config.display;
+    if (!display) {
+      return;
+    }
+    const family = cssFontFamily(display.font, this.fileFontFamily);
     const root = this.rootRef.value;
     if (root) {
       root.style.setProperty('--reading-bg', display.background);
       root.style.setProperty('--reading-fg', display.textColor);
-      root.style.setProperty(
-        '--reading-font',
-        cssFontFamily(display.font, this.fileFontFamily),
-      );
+      root.style.setProperty('--reading-font', family);
+      // Custom properties used inside font-family do not always trigger a
+      // font re-resolution on the first WebView2 paint. Set the family
+      // directly as well so the first frame already uses the configured face.
+      root.style.backgroundColor = display.background;
+      root.style.color = display.textColor;
+      if (!this.fontApplied) {
+        // Force a font re-resolution after the initial layout. This makes the
+        // first WebView2 frame use the configured face instead of a cached
+        // fallback, without waiting for a dialog or resize to repaint it.
+        root.style.fontFamily = 'inherit';
+        void root.offsetWidth;
+        this.fontApplied = true;
+      }
+      root.style.fontFamily = family;
     }
     const primary = this.primaryRef.value;
     if (primary) {
       primary.style.backgroundColor = display.textColor;
       primary.style.color = display.background;
     }
+  }
+
+  protected updated(): void {
+    this.applyDisplayStyles();
 
     if (this.confirming && !this.cancelFocused) {
       this.cancelFocused = true;
@@ -166,6 +219,7 @@ export class ReadingView extends LitElement {
       return html`
         <div
           class="reading-root no-task"
+          data-font=${display.font.kind}
           ${ref(this.rootRef)}
           @contextmenu=${this.preventContextMenu}
         >
@@ -205,7 +259,12 @@ export class ReadingView extends LitElement {
     }
 
     return html`
-      <div class="reading-root" ${ref(this.rootRef)} @contextmenu=${this.preventContextMenu}>
+      <div
+        class="reading-root"
+        data-font=${display.font.kind}
+        ${ref(this.rootRef)}
+        @contextmenu=${this.preventContextMenu}
+      >
         ${this.exitButton()}
         <ts-reading-surface
           .task=${task}
